@@ -7,7 +7,9 @@ authors = [
     { name = "wlanboy", email = "wlanboy@github.com" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0.5",
+]
 
 [project.scripts]
 haproxy-crds = "haproxy_crds:main"
@@ -19,4 +21,14 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "types-pyyaml>=6.0.12.20261217",
 ]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
