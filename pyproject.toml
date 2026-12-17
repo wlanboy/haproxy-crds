@@ -1,0 +1,22 @@
+[project]
+name = "haproxy-crds"
+version = "0.1.0"
+description = "Python based haproxy.cfg to Istio CRDs converter."
+readme = "README.md"
+authors = [
+    { name = "wlanboy", email = "wlanboy@github.com" }
+]
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+haproxy-crds = "haproxy_crds:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+]
