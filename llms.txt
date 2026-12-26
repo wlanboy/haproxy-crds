@@ -1,0 +1,36 @@
+# haproxy-crds
+
+> Kommandozeilen-Tool, das HAProxy-Konfigurationen in Istio-CRDs (`networking.istio.io/v1`) übersetzt, damit einzelne HAProxy-Instanzen durch das Istio-Ingress-Gateway ersetzt werden können.
+
+Das Tool liest pro HAProxy-Instanz einen Ordner mit `.cfg`- und Map-Dateien und schreibt YAML-Dateien (Namespace, ServiceEntries, DestinationRules, Gateways, VirtualServices) sowie einen `REPORT.md` mit allem, was nicht oder nur mit Abweichung übersetzt wurde. Es greift nicht auf einen Cluster zu. Die Ressourcen wendet man selbst mit `kubectl apply` an, TLS-Secrets und die DNS-Umstellung gehören nicht zum Projekt.
+
+Start mit `uv run main.py <ordner>`. Jeder Unterordner von `<ordner>` mit mindestens einer `.cfg`-Datei gilt als Instanz, die Ausgabe landet in `out/<instanz>/`. Voraussetzungen: uv und Python 3.15 (`requires-python = ">=3.15"`), einzige Laufzeitabhängigkeit ist PyYAML. Tests und Prüfungen laufen mit `uv run pytest`, `uv run ruff check` und `uv run pyright`.
+
+## Befehle
+
+- `uv run main.py <ordner>`: alle gefundenen Instanzen übersetzen
+- `--only a,b`: nur die genannten Instanzen übersetzen (kommagetrennt, ohne Angabe alle)
+- `--list`: gefundene Instanzen mit ihren Dateien auflisten und beenden
+- `--out <pfad>`: Ausgabeordner, darin ein Ordner pro Instanz (Standard `out`)
+- `--namespace <name>`: Namespace aller erzeugten Ressourcen (Standard `haproxy-migration`)
+- `--gateway-selector key=value[,key=value]`: Labels der Ingress-Gateway-Pods (Standard `istio=ingressgateway`)
+- `--gateway-namespace <name>`: Namespace des Gateways, dort müssen die TLS-Secrets liegen (Standard `istio-ingress`)
+- `--http-port`, `--https-port`: Service-Ports des Ingress-Gateways (Standard `80`, `443`)
+- `--host-suffix <suffix>`: Suffix der internen Hosts `<backend>.<instanz>.<suffix>` (Standard `haproxy.internal`)
+
+## Dokumentation
+
+- [README](https://github.com/wlanboy/haproxy-crds/blob/main/README.md): Aufruf, Optionen, erzeugte Dateien, Übersetzungstabelle HAProxy zu Istio und Grenzen
+
+## Beispiele
+
+- [monitoring/haproxy.cfg](https://github.com/wlanboy/haproxy-crds/blob/main/examples/monitoring/haproxy.cfg): Instanz aus dem Repo `haproxy-monitoring`, Hosts über eine Map-Datei
+- [monitoring/backends.cfg](https://github.com/wlanboy/haproxy-crds/blob/main/examples/monitoring/backends.cfg): Backends derselben Instanz in einer zweiten Datei
+- [monitoring/hosts.map](https://github.com/wlanboy/haproxy-crds/blob/main/examples/monitoring/hosts.map): Map-Datei Host zu Backend
+- [shop/haproxy.cfg](https://github.com/wlanboy/haproxy-crds/blob/main/examples/shop/haproxy.cfg): Instanz mit ACLs, TLS, Cookies und Fällen, die sich nicht übersetzen lassen
+
+## Optional
+
+- [cli.py](https://github.com/wlanboy/haproxy-crds/blob/main/src/haproxy_crds/cli.py): Argument-Parser und Ablauf des Aufrufs
+- [translate.py](https://github.com/wlanboy/haproxy-crds/blob/main/src/haproxy_crds/translate.py): Übersetzung einer Instanz und Konfliktprüfung zwischen Instanzen
+- [report.py](https://github.com/wlanboy/haproxy-crds/blob/main/src/haproxy_crds/report.py): Erzeugung von `REPORT.md`
